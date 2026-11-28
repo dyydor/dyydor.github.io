@@ -57,7 +57,20 @@
   <div class="hint" id="hint">Срезаем свежие цветы…</div>
   <div class="bar"><i></i></div>
 </div>
-<iframe src="https://script.google.com/macros/s/AKfycbySTjzIsZQAeUABvLHdau0SsNTQByad6pqLt1lc6_5v6dlcgt8ZUiNWoplr0gvUW3lb0w/exec" allow="clipboard-write" title="Florangè" onload="window.__loaded=true;window.__tryReady&&window.__tryReady()"></iframe>
+<iframe id="app" allow="clipboard-write" title="Florangè" onload="window.__loaded=true;window.__tryReady&&window.__tryReady()"></iframe>
+<script>
+(function(){
+var BASE = 'https://script.google.com/macros/s/AKfycbySTjzIsZQAeUABvLHdau0SsNTQByad6pqLt1lc6_5v6dlcgt8ZUiNWoplr0gvUW3lb0w/exec';
+var tk = ''; try { tk = localStorage.getItem('fl_tok') || ''; } catch (e) {}
+document.getElementById('app').src = BASE + (tk ? '?t=' + encodeURIComponent(tk) : '');
+window.addEventListener('message', function(e){
+  var h = ''; try { h = new URL(e.origin).hostname; } catch (_) {}
+  if (!/(^|\.)googleusercontent\.com$/.test(h) && h !== 'script.google.com') return;
+  var d = e.data; if (!d || typeof d !== 'object' || !('flTok' in d)) return;
+  try { if (d.flTok) localStorage.setItem('fl_tok', String(d.flTok)); else localStorage.removeItem('fl_tok'); } catch (_) {}
+});
+})();
+</script>
 <script>
 (function(){
   var g = document.getElementById('petals'), ns = 'http://www.w3.org/2000/svg';
