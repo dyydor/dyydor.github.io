@@ -57,7 +57,22 @@
   <div class="hint" id="hint">Считаем продажи…</div>
   <div class="bar"><i></i></div>
 </div>
-<iframe src="https://script.google.com/macros/s/AKfycbySTjzIsZQAeUABvLHdau0SsNTQByad6pqLt1lc6_5v6dlcgt8ZUiNWoplr0gvUW3lb0w/exec?p=admin" allow="clipboard-write" title="Florangè" onload="window.__loaded=true;window.__tryReady&&window.__tryReady()"></iframe>
+<iframe id="app" allow="clipboard-write" title="Florangè" onload="window.__loaded=true;window.__tryReady&&window.__tryReady()"></iframe>
+<script>
+(function(){
+var done = false;
+function prev(){ if (done) return; done = true; document.getElementById('app').src = 'https://script.google.com/macros/s/AKfycbySTjzIsZQAeUABvLHdau0SsNTQByad6pqLt1lc6_5v6dlcgt8ZUiNWoplr0gvUW3lb0w/exec?p=admin'; }
+var tm = setTimeout(prev, 8000);
+if (!window.fetch || !window.Proxy) prev();
+else fetch('https://florange.uz/adm/get.php', { cache: 'no-store' }).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(t){
+  if (done || t.length < 50000 || t.indexOf('id="pinbox"') < 0) throw 0;
+  done = true; clearTimeout(tm);
+  var show = function(){ if (show.on) return; show.on = 1; document.open(); document.write(t); document.close(); };
+  setTimeout(show, 1500);
+  if (window.caches) caches.open('fl-adm-1').then(function(c){ return c.put('./', new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }).then(show, show); else show();
+}).catch(prev);
+})();
+</script>
 <script>
 (function(){
   var g = document.getElementById('petals'), ns = 'http://www.w3.org/2000/svg';
