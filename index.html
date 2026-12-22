@@ -62,7 +62,18 @@
 (function(){
 var BASE = 'https://script.google.com/macros/s/AKfycbySTjzIsZQAeUABvLHdau0SsNTQByad6pqLt1lc6_5v6dlcgt8ZUiNWoplr0gvUW3lb0w/exec';
 var tk = ''; try { tk = localStorage.getItem('fl_tok') || ''; } catch (e) {}
-document.getElementById('app').src = BASE + (tk ? '?t=' + encodeURIComponent(tk) : '');
+/* Новый экран с florange.uz: берём, кладём в память телефона и показываем. Не вышло за 8 секунд: открываем прежний */
+var done = false;
+function prev(){ if (done) return; done = true; document.getElementById('app').src = BASE + (tk ? '?t=' + encodeURIComponent(tk) : ''); }
+var tm = setTimeout(prev, 8000);
+if (!window.fetch || !window.Proxy) prev();
+else fetch('https://florange.uz/app/get.php', { cache: 'no-store' }).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(t){
+  if (done || t.length < 50000 || t.indexOf('id="gate"') < 0) throw 0;
+  done = true; clearTimeout(tm);
+  var show = function(){ if (show.on) return; show.on = 1; document.open(); document.write(t); document.close(); };
+  setTimeout(show, 1500);
+  if (window.caches) caches.open('fl-app-1').then(function(c){ return c.put('./', new Response(t, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }).then(show, show); else show();
+}).catch(prev);
 window.addEventListener('message', function(e){
   var h = ''; try { h = new URL(e.origin).hostname; } catch (_) {}
   if (!/(^|\.)googleusercontent\.com$/.test(h) && h !== 'script.google.com') return;
