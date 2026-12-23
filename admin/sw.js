@@ -21,3 +21,16 @@ self.addEventListener('fetch', e => {
   e.respondWith(work.then(w => w ? w.old : fetch(e.request)));
   e.waitUntil(work.then(w => w && w.net));
 });
+/* Уведомления руководителю */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.t || 'Florangè', { body: d.b || 'Откройте админку', icon: 'icon-192.png', tag: 'fla-' + (d.k || 'x'), renotify: true, data: { go: d.g || 'over' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const go = (e.notification.data || {}).go || 'over', home = self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async L => {
+    const c = L.find(x => { const u = new URL(x.url), h = new URL(home); return u.origin === h.origin && (u.pathname === h.pathname || u.pathname === h.pathname + 'index.html'); });
+    if (c) { try { await c.focus(); c.postMessage({ go }); return; } catch (x) {} }
+    return self.clients.openWindow(home + '?go=' + go);
+  }));
+});
